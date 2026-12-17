@@ -28,8 +28,10 @@ class Product:
     __repr__ = __str__
 
     def __add__(self, other: "Product") -> float:
-        if not isinstance(other, Product):
-            return NotImplemented
+        if type(self) is not type(other):
+            raise TypeError(
+                f"Нельзя сложить {type(self).__name__} и {type(other).__name__}"
+            )
         return self.price * self.quantity + other.price * other.quantity
 
     @property
