@@ -739,8 +739,14 @@ def test_add_product_accepts_lawn_grass(category):
 
 def test_add_product_accepts_heirs_and_counts(category):
     before = Category.product_count
-    category.add_product(Smartphone("S24", "Флагман", 79999, 2, 95, "S24", 256, "black"))
-    category.add_product(LawnGrass("Трава", "Для дачи", 1500, 10, "Россия", 14, "green"))
+    phone = Smartphone(
+        "S24", "Флагман", 79999, 2, 95, "S24", 256, "black"
+    )
+    grass = LawnGrass(
+        "Трава", "Для дачи", 1500, 10, "Россия", 14, "green"
+    )
+    category.add_product(phone)
+    category.add_product(grass)
     assert Category.product_count == before + 2
 
 
