@@ -1,4 +1,4 @@
-"""Модели для интернет-магазина: Product и Category."""
+"""Модели для интернет-магазина: Product, Category, Smartphone, LawnGrass."""
 from typing import Any, Dict, List, Optional
 
 
@@ -77,6 +77,67 @@ class Product:
         )
 
 
+class Smartphone(Product):
+    """Смартфон — наследник Product."""
+
+    def __init__(
+        self,
+        name: str,
+        description: str,
+        price: float,
+        quantity: int,
+        efficiency: float,
+        model: str,
+        memory: int,
+        color: str,
+    ) -> None:
+        super().__init__(name, description, price, quantity)
+        self.efficiency = efficiency
+        self.model = model
+        self.memory = memory
+        self.color = color
+
+    def __str__(self) -> str:
+        return (
+            f"{super().__str__()} "
+            f"Производительность: {self.efficiency}, "
+            f"Модель: {self.model}, "
+            f"Память: {self.memory} ГБ, "
+            f"Цвет: {self.color}"
+        )
+
+    __repr__ = __str__
+
+
+class LawnGrass(Product):
+    """Газонная трава — наследник Product."""
+
+    def __init__(
+        self,
+        name: str,
+        description: str,
+        price: float,
+        quantity: int,
+        country: str,
+        germination_period: int,
+        color: str,
+    ) -> None:
+        super().__init__(name, description, price, quantity)
+        self.country = country
+        self.germination_period = germination_period
+        self.color = color
+
+    def __str__(self) -> str:
+        return (
+            f"{super().__str__()} "
+            f"Страна: {self.country}, "
+            f"Срок прорастания: {self.germination_period} дн., "
+            f"Цвет: {self.color}"
+        )
+
+    __repr__ = __str__
+
+
 class Category:
     """Категория товаров."""
 
@@ -104,6 +165,10 @@ class Category:
         return f"{self.name}, количество продуктов: {total_quantity} шт."
 
     def add_product(self, product: Product) -> None:
+        if not isinstance(product, Product):
+            raise TypeError(
+                "В категорию можно добавлять только Product и его наследников"
+            )
         self.__products.append(product)
         Category.product_count += 1
 
@@ -137,16 +202,61 @@ class CategoryIterator:
 
 # === Проверка ===
 if __name__ == "__main__":
+    # Обычные товары — объекты Product
     p1 = Product("Яблоко", "Свежее", 80, 15)
     p2 = Product("Груша", "Спелая", 120, 8)
 
+    # Наследники
+    phone = Smartphone(
+        name="Galaxy S24",
+        description="Флагман",
+        price=79999,
+        quantity=2,
+        efficiency=95,
+        model="S24",
+        memory=256,
+        color="black",
+    )
+    grass = LawnGrass(
+        name="Газонная трава",
+        description="Для дачи",
+        price=1500,
+        quantity=10,
+        country="Россия",
+        germination_period=14,
+        color="green",
+    )
+
+    # Категория со смешанными товарами
     cat = Category("Фрукты", "Свежие фрукты", [p1, p2])
     cat.add_product(Product("Апельсин", "Сочный", 90, 20))
+    cat.add_product(phone)
+    cat.add_product(grass)
 
     print(p1)
+    print(phone)
+    print(grass)
     print(cat)
     print(cat.products)
-
     print("--- Итерация ---")
     for product in CategoryIterator(cat):
         print(product)
+
+    # Проверка __add__
+    print("--- Сложение ---")
+    print("phone + grass =", phone + grass)   # 79999*2 + 1500*10 = 174998
+    print("p1 + p2 =", p1 + p2)                # 80*15 + 120*8 = 2160
+
+    # Проверка наследования
+    print("--- isinstance / issubclass ---")
+    print(isinstance(phone, Product))          # True
+    print(isinstance(phone, Smartphone))       # True
+    print(isinstance(grass, Product))          # True
+    print(isinstance(grass, Smartphone))       # False
+    print(issubclass(Smartphone, Product))     # True
+    print(issubclass(LawnGrass, Product))      # True
+
+    # Счётчики Category работают как раньше
+    print("--- Счётчики ---")
+    print("category_count:", Category.category_count)   # 1
+    print("product_count:", Category.product_count)     # 5
