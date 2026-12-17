@@ -1,3 +1,4 @@
+
 # Учебный проект по Python
 
 ---
@@ -27,7 +28,7 @@ product = Product(
 )
 print(product.name)   # iPhone 15
 print(product.price)  # 99999.99
-
+```
 
 ---
 
@@ -35,29 +36,33 @@ print(product.price)  # 99999.99
 
 ### Приватная цена и подтверждение понижения
 
-Атрибут price в классе Product стал приватным (__price). Доступ — через геттер и сеттер.
+Атрибут `price` в классе `Product` стал приватным (`__price`). Доступ — через геттер и сеттер.
 
 Сеттер с проверками:
 1. Если цена <= 0 — сообщение «Цена не должна быть нулевая или отрицательная», цена не меняется.
-2. Если новая цена ниже текущей — запрос подтверждения (y — понизить, иначе — отмена).
+2. Если новая цена ниже текущей — запрос подтверждения (`y` — понизить, иначе — отмена).
 3. Иначе — цена устанавливается.
 
 ### Приватный список товаров
 
-Атрибут products в классе Category стал приватным (__products).
+Атрибут `products` в классе `Category` стал приватным (`__products`).
 
-- add_product(product) — добавление товара.
-- products (property) — строка с описанием всех товаров.
+- `add_product(product)` — добавление товара.
+- `products` (property) — строка с описанием всех товаров.
 
-### Класс-метод new_product
+### Класс-метод `new_product`
 
-Product.new_product(product_data, existing_products) создаёт товар из словаря. При совпадении имени: количество складывается, выбирается более высокая цена.
+`Product.new_product(product_data, existing_products)` создаёт товар из словаря. При совпадении имени: количество складывается, выбирается более высокая цена.
 
 ### Тестирование
 
+```bash
 poetry run pytest --cov=src --cov-report=term-missing
+```
 
 Покрытие всех модулей — 100%.
+
+---
 
 ## ➕ Сложение товаров
 
@@ -72,6 +77,7 @@ b = Product("Товар B", "Описание", 200, 2)    # 200 × 2  = 400
 
 total = a + b
 print(total)   # 1400
+```
 
 ---
 
@@ -92,3 +98,83 @@ for product in CategoryIterator(category):
 ```
 
 Также у `Category` появилось свойство `products_list`, возвращающее список объектов `Product`.
+
+---
+
+## 📱 Наследники `Product`: `Smartphone` и `LawnGrass`
+
+### Класс `Smartphone(Product)`
+
+Смартфон — наследник `Product`. Дополнительные поля:
+
+| Атрибут | Тип | Описание |
+|---------|-----|----------|
+| `efficiency` | `float` | Производительность |
+| `model` | `str` | Модель |
+| `memory` | `int` | Объём встроенной памяти (ГБ) |
+| `color` | `str` | Цвет |
+
+**Пример:**
+```python
+from src.models import Smartphone
+
+phone = Smartphone(
+    name="Galaxy S24",
+    description="Флагман",
+    price=79999,
+    quantity=2,
+    efficiency=95,
+    model="S24",
+    memory=256,
+    color="black",
+)
+print(phone)
+```
+
+### Класс `LawnGrass(Product)`
+
+Газонная трава — наследник `Product`. Дополнительные поля:
+
+| Атрибут | Тип | Описание |
+|---------|-----|----------|
+| `country` | `str` | Страна-производитель |
+| `germination_period` | `int` | Срок прорастания (дней) |
+| `color` | `str` | Цвет |
+
+**Пример:**
+```python
+from src.models import LawnGrass
+
+grass = LawnGrass(
+    name="Газонная трава",
+    description="Для дачи",
+    price=1500,
+    quantity=10,
+    country="Россия",
+    germination_period=14,
+    color="green",
+)
+print(grass)
+```
+
+### Ограничение `__add__`
+
+Складывать можно **только товары одного класса**:
+
+```python
+phone1 + phone2    # ✅ Smartphone + Smartphone
+grass1 + grass2    # ✅ LawnGrass + LawnGrass
+phone1 + grass1    # ❌ TypeError
+```
+
+### Защита `Category.add_product`
+
+Метод принимает только `Product` и его наследников (проверки через
+`isinstance` и `issubclass`):
+
+```python
+category.add_product(Product(...))      # ✅
+category.add_product(Smartphone(...))   # ✅
+category.add_product(LawnGrass(...))    # ✅
+category.add_product("строка")          # ❌ TypeError
+```
