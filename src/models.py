@@ -169,7 +169,12 @@ class Category:
     def add_product(self, product: Product) -> None:
         if not isinstance(product, Product):
             raise TypeError(
-                "В категорию можно добавлять только Product и его наследников"
+                f"Нельзя добавить объект типа {type(product).__name__}: "
+                "в категорию можно добавлять только Product и его наследников"
+            )
+        if not issubclass(type(product), Product):
+            raise TypeError(
+                f"Класс {type(product).__name__} не является наследником Product"
             )
         self.__products.append(product)
         Category.product_count += 1
