@@ -1,6 +1,6 @@
 import pytest
 
-from src.models import Category, CategoryIterator, Product
+from src.models import Category, CategoryIterator, LawnGrass, Product, Smartphone
 
 
 @pytest.fixture(autouse=True)
@@ -601,3 +601,167 @@ def test_category_str_empty():
     """__str__ пустой категории — 0 шт."""
     cat = Category("Пусто", "Нет товаров", [])
     assert str(cat) == "Пусто, количество продуктов: 0 шт."
+
+
+# ============================================================
+# Новая функциональность: Smartphone и LawnGrass
+# ============================================================
+
+def test_smartphone_is_product():
+    phone = Smartphone("Galaxy S24", "Флагман", 79999, 2, 95, "S24", 256, "black")
+    assert isinstance(phone, Product)
+    assert isinstance(phone, Smartphone)
+
+
+def test_lawn_grass_is_product():
+    grass = LawnGrass("Газонная трава", "Для дачи", 1500, 10, "Россия", 14, "green")
+    assert isinstance(grass, Product)
+    assert isinstance(grass, LawnGrass)
+
+
+def test_smartphone_not_lawn_grass():
+    phone = Smartphone("Galaxy S24", "Флагман", 79999, 2, 95, "S24", 256, "black")
+    assert not isinstance(phone, LawnGrass)
+
+
+def test_lawn_grass_not_smartphone():
+    grass = LawnGrass("Газонная трава", "Для дачи", 1500, 10, "Россия", 14, "green")
+    assert not isinstance(grass, Smartphone)
+
+
+def test_issubclass_smartphone_product():
+    assert issubclass(Smartphone, Product)
+
+
+def test_issubclass_lawn_grass_product():
+    assert issubclass(LawnGrass, Product)
+
+
+def test_smartphone_fields():
+    phone = Smartphone("Galaxy S24", "Флагман", 79999, 2, 95, "S24", 256, "black")
+    assert phone.name == "Galaxy S24"
+    assert phone.price == 79999
+    assert phone.quantity == 2
+    assert phone.efficiency == 95
+    assert phone.model == "S24"
+    assert phone.memory == 256
+    assert phone.color == "black"
+
+
+def test_lawn_grass_fields():
+    grass = LawnGrass("Газонная трава", "Для дачи", 1500, 10, "Россия", 14, "green")
+    assert grass.name == "Газонная трава"
+    assert grass.price == 1500
+    assert grass.quantity == 10
+    assert grass.country == "Россия"
+    assert grass.germination_period == 14
+    assert grass.color == "green"
+
+
+def test_smartphone_str():
+    phone = Smartphone("Galaxy S24", "Флагман", 79999, 2, 95, "S24", 256, "black")
+    s = str(phone)
+    assert "Galaxy S24" in s
+    assert "Производительность: 95" in s
+    assert "Модель: S24" in s
+    assert "Память: 256 ГБ" in s
+    assert "Цвет: black" in s
+
+
+def test_lawn_grass_str():
+    grass = LawnGrass("Газонная трава", "Для дачи", 1500, 10, "Россия", 14, "green")
+    s = str(grass)
+    assert "Газонная трава" in s
+    assert "Страна: Россия" in s
+    assert "Срок прорастания: 14 дн." in s
+    assert "Цвет: green" in s
+
+
+# ============================================================
+# __add__: только одинаковые классы
+# ============================================================
+
+def test_add_smartphone_smartphone():
+    p1 = Smartphone("Galaxy S24", "Флагман", 79999, 2, 95, "S24", 256, "black")
+    p2 = Smartphone("iPhone 15", "Новый", 90000, 1, 98, "15", 128, "white")
+    assert p1 + p2 == 79999 * 2 + 90000 * 1
+
+
+def test_add_lawn_grass_lawn_grass():
+    g1 = LawnGrass("Трава 1", "Для дачи", 1500, 10, "Россия", 14, "green")
+    g2 = LawnGrass("Трава 2", "Для дачи", 2000, 5, "Россия", 10, "green")
+    assert g1 + g2 == 1500 * 10 + 2000 * 5
+
+
+def test_add_smartphone_lawn_grass_raises_type_error():
+    phone = Smartphone("Galaxy S24", "Флагман", 79999, 2, 95, "S24", 256, "black")
+    grass = LawnGrass("Трава", "Для дачи", 1500, 10, "Россия", 14, "green")
+    with pytest.raises(TypeError):
+        phone + grass
+
+
+def test_add_lawn_grass_smartphone_raises_type_error():
+    phone = Smartphone("Galaxy S24", "Флагман", 79999, 2, 95, "S24", 256, "black")
+    grass = LawnGrass("Трава", "Для дачи", 1500, 10, "Россия", 14, "green")
+    with pytest.raises(TypeError):
+        grass + phone
+
+
+def test_add_product_smartphone_raises_type_error():
+    p = Product("Яблоко", "Свежее", 80, 15)
+    phone = Smartphone("Galaxy S24", "Флагман", 79999, 2, 95, "S24", 256, "black")
+    with pytest.raises(TypeError):
+        p + phone
+
+
+def test_add_product_lawn_grass_raises_type_error():
+    p = Product("Яблоко", "Свежее", 80, 15)
+    grass = LawnGrass("Трава", "Для дачи", 1500, 10, "Россия", 14, "green")
+    with pytest.raises(TypeError):
+        p + grass
+
+
+# ============================================================
+# add_product: принимает наследников, отклоняет остальное
+# ============================================================
+
+def test_add_product_accepts_smartphone(category):
+    phone = Smartphone("Galaxy S24", "Флагман", 79999, 2, 95, "S24", 256, "black")
+    category.add_product(phone)
+    assert phone in category.products_list
+
+
+def test_add_product_accepts_lawn_grass(category):
+    grass = LawnGrass("Трава", "Для дачи", 1500, 10, "Россия", 14, "green")
+    category.add_product(grass)
+    assert grass in category.products_list
+
+
+def test_add_product_accepts_heirs_and_counts(category):
+    before = Category.product_count
+    category.add_product(Smartphone("S24", "Флагман", 79999, 2, 95, "S24", 256, "black"))
+    category.add_product(LawnGrass("Трава", "Для дачи", 1500, 10, "Россия", 14, "green"))
+    assert Category.product_count == before + 2
+
+
+@pytest.mark.parametrize(
+    "bad",
+    ["строка", 123, 45.6, {"name": "x"}, ["a"], object(), None, True],
+)
+def test_add_product_rejects_non_product(category, bad):
+    with pytest.raises(TypeError):
+        category.add_product(bad)
+
+
+def test_add_product_does_not_change_list_on_error(category):
+    before_len = len(category.products_list)
+    with pytest.raises(TypeError):
+        category.add_product("строка")
+    assert len(category.products_list) == before_len
+
+
+def test_add_product_does_not_increment_count_on_error(category):
+    before = Category.product_count
+    with pytest.raises(TypeError):
+        category.add_product("строка")
+    assert Category.product_count == before
